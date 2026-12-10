@@ -75,7 +75,10 @@ async function grab(tabId) {
         transcript: '',
       };
       try { // YouTube: pull captions from the player response
-        const pr = window.ytInitialPlayerResponse;
+        let pr = window.ytInitialPlayerResponse;
+        const vid = new URLSearchParams(location.search).get('v');
+        if (vid && pr?.videoDetails?.videoId !== vid) pr = document.querySelector('#movie_player')?.getPlayerResponse?.() ;
+        if (vid && pr?.videoDetails?.videoId !== vid) pr = null; // wrong video: skip transcript rather than lie
         const tracks = pr?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
         if (tracks?.length) {
           const t = tracks.find(t => t.languageCode?.startsWith('en')) || tracks[0];
@@ -110,7 +113,8 @@ async function sweep() {
   const m = await meta();
   const tabs = await chrome.tabs.query({});
   for (const t of tabs) {
-    if (t.active || !/^https?:/.test(t.url || '')) continue;
+    if (t.active) { await patchMeta(t.id, { lastActive: Date.now() }); continue; } // still being read
+    if (!/^https?:/.test(t.url || '')) continue;
     const s = m[t.id] || (await patchMeta(t.id, { lastActive: Date.now(), captured: false }));
     const mins = (Date.now() - (s.lastActive || Date.now())) / 60000;
     if (!s.captured && mins >= idle) await captureTab(t, Math.round(mins));
@@ -121,7 +125,7 @@ async function sweep() {
 // ---------- close loop: agent said "close it" ----------
 async function closeIfAsked(row) {
   if (row?.status !== 'close_requested' || row.chrome_tab_id == null) return;
-  try { await chrome.tabs.remove(row.chrome_tab_id); } catch {}
+  try { const t = await chrome.tabs.get(row.chrome_tab_id); if (t.url === row.url) await chrome.tabs.remove(t.id); } catch {}
   const c = await cfg(), token = await accessToken();
   await fetch(`${c.url}/rest/v1/tabs?id=eq.${row.id}`, {
     method: 'PATCH', headers: { Authorization: `Bearer ${token}`, apikey: c.anon, 'content-type': 'application/json' },

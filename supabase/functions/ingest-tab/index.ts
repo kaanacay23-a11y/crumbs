@@ -85,6 +85,7 @@ Deno.serve(async (req) => {
 
     const b = await req.json();
     const url: string = b.url;
+    if (!/^https?:\/\//.test(url || "")) return new Response(JSON.stringify({ error: "url must be http(s)" }), { status: 400, headers: cors });
     let title: string = b.title || "", text: string = b.text || "";
     const transcript: string = b.transcript || "", intentIn: string = b.intent || "";
     if (!text) { // pasted from the dashboard: fetch the page ourselves

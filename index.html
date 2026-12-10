@@ -81,7 +81,10 @@ const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); ret
 let tabs = [], fresh = null;
 
 let { data: { session } } = await sb.auth.getSession();
-if (!session) ({ data: { session } } = await sb.auth.signInAnonymously());
+if (!session) {
+  const r = await sb.auth.signInAnonymously(); session = r.data.session;
+  if (!session) { document.querySelector('main').innerHTML = `<div class="empty">Could not start a session (${esc(r.error?.message || 'unknown error')}). Refresh in a minute.</div>`; throw r.error; }
+}
 
 async function load() {
   const { data, error } = await sb.from('tabs').select('*').order('captured_at', { ascending: false });
@@ -120,7 +123,12 @@ function render() {
 
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-path],[data-s]'); if (!el) return;
-  if (el.dataset.s) { await sb.from('tabs').update({ status: el.dataset.s }).eq('id', el.dataset.id); return; }
+  if (el.dataset.s) {
+    const t = tabs.find(x => x.id === el.dataset.id);
+    const status = el.dataset.s === 'close_requested' && t?.chrome_tab_id == null ? 'closed' : el.dataset.s;
+    const { error } = await sb.from('tabs').update({ status }).eq('id', el.dataset.id);
+    if (error) alert(error.message); return;
+  }
   const { data } = await sb.storage.from('memory').download(el.dataset.path);
   const pre = $('#md'); pre.style.display = 'block';
   pre.textContent = `memory/${el.dataset.path}\n\n` + (data ? await data.text() : 'not found');
