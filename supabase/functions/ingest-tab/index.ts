@@ -84,8 +84,17 @@ Deno.serve(async (req) => {
     if (!user) return new Response(JSON.stringify({ error: "not signed in" }), { status: 401, headers: cors });
 
     const b = await req.json();
-    const url: string = b.url, title: string = b.title || url;
-    const text: string = b.text || "", transcript: string = b.transcript || "", intentIn: string = b.intent || "";
+    const url: string = b.url;
+    let title: string = b.title || "", text: string = b.text || "";
+    const transcript: string = b.transcript || "", intentIn: string = b.intent || "";
+    if (!text) { // pasted from the dashboard: fetch the page ourselves
+      try {
+        const html = await (await fetch(url, { headers: { "user-agent": "Mozilla/5.0 Crumbs" } })).text();
+        title ||= (html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? "").trim();
+        text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 6000);
+      } catch (_) { /* page blocked us; title falls back to url */ }
+    }
+    title ||= url;
     const domain = new URL(url).hostname.replace(/^www\./, "");
 
     const ins = (await claude(url, title, text, intentIn, transcript)) ?? heuristic(url, title, text, intentIn, transcript);
