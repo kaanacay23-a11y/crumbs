@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Crumbs</title>
+<style>
+:root{--bg:#fbf7f0;--ink:#1f1a14;--mute:#5f5549;--line:#e8dfd1;--acc:#d9622b;--ok:#3d8b5a}
+*{box-sizing:border-box}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;width:340px;margin:0;padding:14px;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:17px;margin:0}
+.dot{font-size:12px;color:var(--mute)}.dot::before{content:"●";margin-right:5px;color:var(--ok)}.dot.off::before{color:#c0392b}.dot.pause::before{color:#d4a017}
+.hero{background:var(--ink);color:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.hero b{font-size:28px;display:block;line-height:1;color:#ffb38a}
+.hero p{margin:4px 0 10px;color:#e9dccb;font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:40px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #0D9488;outline-offset:2px}
+.primary{background:var(--acc);color:#fff;font-weight:600;width:100%}
+.primary:disabled{background:#6b5d4e;cursor:default}
+.row{display:flex;gap:8px;margin:8px 0}
+.row button{flex:1;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.row button:hover{border-color:var(--acc)}
+.site{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.site button{padding:6px 10px;min-height:32px;background:#f3ece1;font-size:12px}
+.stats{color:var(--mute);font-size:12px;margin:8px 0}
+.msg{min-height:18px;font-size:13px;color:var(--ok);margin:6px 0}.msg.err{color:#c0392b}
+details{margin-top:6px;font-size:13px}summary{cursor:pointer;color:var(--mute)}
+label{display:block;margin:8px 0}
+input[type=number]{width:60px;font:inherit;padding:4px}
+textarea{width:100%;height:60px;font:11px Menlo,monospace}
+kbd{font:11px Menlo,monospace;background:#f3ece1;border-radius:4px;padding:1px 4px}
+a{color:var(--acc)}
+</style></head>
+<body>
+<header><h1>🍞 Crumbs</h1><span class="dot" id="dot">…</span></header>
+
+<div class="hero">
+  <b id="n">0</b>
+  <p id="nlabel">tabs are safe in memory and can be closed</p>
+  <button class="primary" id="tidy">Tidy up</button>
+</div>
+
+<div class="row">
+  <button id="park" title="Remember this tab and close it">📌 Park this tab <kbd>⌥⇧S</kbd></button>
+  <button id="open">🧠 My memory ↗</button>
+</div>
+
+<div class="site" id="site"></div>
+<div class="row"><button id="pause"></button></div>
+<div class="msg" id="msg" role="status"></div>
+<div class="stats" id="stats"></div>
+
+<details><summary>Settings</summary>
+  <label>Remember a tab after it's been idle for <input id="idle" type="number" min="1" max="1440"> min</label>
+  <label><input id="auto" type="checkbox"> Close tabs automatically once they're safe in memory</label>
+  <p class="stats">Never captured: incognito, pinned tabs, tabs playing audio, mail, chat, banks, password managers, health portals, sign-in pages, and any page with a password or card field.</p>
+  <details><summary>Advanced: self-hosted backend</summary>
+    <textarea id="backend" placeholder='{"url":"https://xyz.supabase.co","anon":"..."}'></textarea>
+    <div class="row"><button id="saveBackend">Use this backend</button><button id="reset">Start fresh</button></div>
+  </details>
+</details>
+<script src="config.js"></script>
+<script src="popup.js"></script>
+</body></html>

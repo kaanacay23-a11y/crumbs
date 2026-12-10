@@ -1,0 +1,5 @@
+project_id = "aveconesnpxsktzxrdhk"
+
+# The MCP endpoint authenticates with a Crumbs agent key, not a Supabase JWT.
+[functions.mcp]
+verify_jwt = false

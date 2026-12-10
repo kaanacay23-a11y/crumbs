@@ -3,82 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crumbs: clean up the breadcrumbs in your mind and your tabs</title>
-<meta name="description" content="40 tabs open and no idea why? Crumbs turns every tab you abandon into a memory your AI agents can read: what it was, why you opened it, and the question that closes the loop. Built on Supabase.">
+<title>Crumbs: close tabs without losing your train of thought</title>
+<meta name="description" content="40 tabs open and no idea why? Crumbs turns every tab you abandon into a memory your AI can read: what it was, why you opened it, and the one question that closes the loop. Then it closes the tab.">
+<meta property="og:title" content="Crumbs: close tabs without losing your train of thought">
+<meta property="og:description" content="Every tab you abandon becomes a memory your AI can read. Then Crumbs closes it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍞</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf7f0;--ink:#1f1a14;--mute:#7a6f62;--card:#fff;--line:#e8dfd1;--acc:#d9622b;--ok:#3d8b5a}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:26px 24px 6px;max-width:1200px;margin:auto}
-h1{font-size:40px;margin:0;letter-spacing:-1px}h1 span{color:var(--acc)}
-.tag{color:var(--mute);margin:4px 0 0;font-size:18px;max-width:780px}
-main{max-width:1200px;margin:auto;padding:0 24px 60px}
-.flow{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;font-size:13px;color:var(--mute)}
-.flow div{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
-.flow b{color:var(--ink)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-input,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff}
-input{flex:1;min-width:200px}button{background:var(--ink);color:#fff;border:0;cursor:pointer}
-button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.stats{display:flex;gap:22px;color:var(--mute);font-size:13px;margin:8px 0 14px}.stats b{color:var(--ink);font-size:22px;display:block}
-.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.panel h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
-.tree{font:13px/1.6 ui-monospace,Menlo,monospace}.tree details{margin-left:10px}.tree summary{cursor:pointer}
-.tree .f{margin-left:22px;cursor:pointer;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tree .f:hover{text-decoration:underline}
-.loop{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
-.loop.new{animation:pop 1.2s}@keyframes pop{0%{background:#ffe6d6}100%{background:#fff}}
-.loop .q{font-size:16px;font-weight:600;margin:2px 0 6px}
-.loop .meta{color:var(--mute);font-size:12px}.loop .why{font-size:13px;margin:4px 0}
-.loop .acts{display:flex;gap:6px;margin-top:8px}.loop .acts button{padding:6px 10px;font-size:13px}
-.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#f3ece1;margin-right:6px}
-pre.md{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#1f1a14;color:#f6efe4;padding:14px;border-radius:12px;max-height:420px;overflow:auto;display:none}
-.resume{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:12px 0;display:none}.resume b{color:#ffb38a}
-.connect{display:none;background:#fff7ef;border:1px dashed var(--acc);border-radius:12px;padding:12px;margin:10px 0;font-size:13px}
-.connect textarea{width:100%;height:70px;font:11px ui-monospace,Menlo,monospace}
-.empty{color:var(--mute);padding:24px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+:root{--bg:#fbf7f0;--ink:#1f1a14;--mute:#5f5549;--card:#fff;--line:#e8dfd1;--acc:#d9622b;--ok:#3d8b5a;--soft:#f3ece1}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 85% -10%,#ffe1cc 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#f3e6ff 0,transparent 55%),var(--bg)}
+a{color:var(--acc)}
+main{max-width:1200px;margin:auto;padding:0 24px 80px}
+input,button,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input{font-size:16px}
+button{background:var(--ink);color:#fff;border:0;cursor:pointer;transition:transform .15s,background .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.5;cursor:default}
+button.ghost,a.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);text-decoration:none;display:inline-flex;align-items:center}
+button.ghost:hover,a.ghost:hover{border-color:var(--acc)}
+button.acc{background:var(--acc)}
+button,.cta a,a.ghost,summary,.f{cursor:pointer}
+button,.cta a{min-height:44px}
+:focus-visible{outline:3px solid #0D9488;outline-offset:2px;border-radius:8px}
+kbd{font:12px ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-/* ---- motion + hero ---- */
-:root{--glow:#ff9a5c}
-body{background:radial-gradient(1200px 600px at 85% -10%,#ffe1cc 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#f3e6ff 0,transparent 55%),var(--bg)}
-header.hero{position:relative;padding:64px 24px 28px;max-width:1200px;margin:auto;overflow:hidden;min-height:340px}
-.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-3px;line-height:.95;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+/* hero */
+header.hero{position:relative;padding:60px 24px 24px;max-width:1200px;margin:auto;overflow:hidden;min-height:330px}
+.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-3px;line-height:.95;margin:0;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}.hero h1 span{color:var(--acc)}
 .slogan{font-size:clamp(24px,3.4vw,40px);font-weight:700;letter-spacing:-1px;line-height:1.1;margin:14px 0 10px;max-width:720px;animation:rise .9s .12s cubic-bezier(.2,.8,.2,1) both}
 .slogan em{font-style:normal;background:linear-gradient(90deg,var(--acc),#b44cff,var(--acc));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-.hero .tag{animation:rise .9s .24s cubic-bezier(.2,.8,.2,1) both}
-.cta{display:inline-flex;gap:10px;margin-top:18px;animation:rise .9s .36s cubic-bezier(.2,.8,.2,1) both}
-.cta a{padding:12px 18px;border-radius:12px;font-weight:600;text-decoration:none}
+.tag{color:var(--mute);margin:4px 0 0;font-size:18px;max-width:700px;animation:rise .9s .24s cubic-bezier(.2,.8,.2,1) both}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;animation:rise .9s .36s cubic-bezier(.2,.8,.2,1) both}
+.cta a{padding:12px 18px;border-radius:12px;font-weight:600;text-decoration:none;transition:transform .2s;display:inline-flex;align-items:center}
+.cta a:hover{transform:translateY(-2px)}
 .cta .p{background:var(--ink);color:#fff;box-shadow:0 10px 30px -10px rgba(217,98,43,.7)}.cta .s{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.cta a{transition:transform .2s,box-shadow .2s}.cta a:hover{transform:translateY(-2px)}
 @keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes shine{to{background-position:200% center}}
-/* floating tabs that drift into the jar */
 .drift{position:absolute;right:2%;top:40px;width:380px;height:300px;pointer-events:none}
 @media(max-width:900px){.drift{display:none}}
 .chip{position:absolute;background:#fff;border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:6px 10px;font-size:12px;box-shadow:0 12px 30px -14px rgba(0,0,0,.35);white-space:nowrap;animation:suck 7s cubic-bezier(.6,0,.4,1) infinite}
-.chip:nth-child(1){top:0;left:10px;animation-delay:0s}.chip:nth-child(2){top:46px;left:150px;animation-delay:1.4s}
-.chip:nth-child(3){top:100px;left:30px;animation-delay:2.8s}.chip:nth-child(4){top:30px;left:250px;animation-delay:4.2s}.chip:nth-child(5){top:140px;left:190px;animation-delay:5.6s}
-.jar{position:absolute;bottom:0;left:140px;width:110px;height:84px;border-radius:18px;background:linear-gradient(160deg,#1f1a14,#3a2d20);color:#ffb38a;display:grid;place-items:center;font:600 12px ui-monospace,Menlo,monospace;box-shadow:0 0 0 0 rgba(255,154,92,.6);animation:pulse 1.4s ease-out infinite}
+.chip:nth-child(1){top:0;left:10px;--tx:150px}.chip:nth-child(2){top:46px;left:150px;animation-delay:1.4s;--tx:20px}
+.chip:nth-child(3){top:100px;left:30px;animation-delay:2.8s;--tx:130px}.chip:nth-child(4){top:30px;left:250px;animation-delay:4.2s;--tx:-80px}.chip:nth-child(5){top:140px;left:190px;animation-delay:5.6s;--tx:-30px}
+.jar{position:absolute;bottom:0;left:140px;width:110px;height:84px;border-radius:18px;background:linear-gradient(160deg,#1f1a14,#3a2d20);color:#ffb38a;display:grid;place-items:center;font:600 12px ui-monospace,Menlo,monospace;animation:pulse 1.4s ease-out infinite}
 @keyframes suck{0%{opacity:0;transform:translate(0,10px) scale(.9) rotate(-3deg)}12%{opacity:1;transform:none}55%{opacity:1;transform:translate(0,-6px) rotate(2deg)}90%{opacity:0;transform:translate(var(--tx,120px),210px) scale(.2) rotate(12deg)}100%{opacity:0}}
-.chip:nth-child(1){--tx:150px}.chip:nth-child(2){--tx:20px}.chip:nth-child(3){--tx:130px}.chip:nth-child(4){--tx:-80px}.chip:nth-child(5){--tx:-30px}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,154,92,.55)}100%{box-shadow:0 0 0 22px rgba(255,154,92,0)}}
-/* life on the dashboard */
-.flow div{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.flow div:nth-child(2){animation-delay:.08s}.flow div:nth-child(3){animation-delay:.16s}.flow div:nth-child(4){animation-delay:.24s}.flow div:nth-child(5){animation-delay:.32s}
-.panel,.loop{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
-.loop{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.loop:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(31,26,20,.45)}
+
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 22px}
+@media(max-width:900px){.how{grid-template-columns:1fr 1fr}}
+.how div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.how b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.how div:nth-child(2){animation-delay:.08s}.how div:nth-child(3){animation-delay:.16s}.how div:nth-child(4){animation-delay:.24s}
+
+/* status banner */
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:16px;padding:14px 16px;margin:10px 0;background:var(--ink);color:#fff}
+.banner p{margin:0}.banner b{color:#ffb38a}
+.banner.web{background:#fff7ef;color:var(--ink);border:1px dashed var(--acc)}.banner.web b{color:var(--acc)}
+.banner.warn{background:#fff3cd;color:#5c4400;border:1px solid #e6c96b}
+.install{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:8px 0;font-size:14px}
+.install ol{margin:6px 0;padding-left:20px}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 8px}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;padding-left:36px}
+.search::before{content:"🔎";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px}
+.views{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.views button{background:transparent;color:var(--mute);min-height:36px;padding:6px 12px}
+.views button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.stats{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin:10px 0 14px}.stats b{color:var(--ink);font-size:22px;display:block}
+.try{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.try input{flex:1;min-width:200px}
+
+.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.grid aside{order:2}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px}
+.tree{font:13px/1.6 ui-monospace,Menlo,monospace;max-height:420px;overflow:auto}.tree details{margin-left:10px}
+.tree .f{margin-left:22px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tree .f:hover{text-decoration:underline}
+
+/* resume */
+.resume{background:var(--ink);color:#f6efe4;border-radius:16px;padding:16px 18px;margin:0 0 14px;display:none;line-height:1.6}
+.resume b{color:#ffb38a}.resume ul{margin:6px 0 0;padding-left:20px}
+
+/* loops + threads */
+.loop{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.loop:hover{transform:translateY(-2px);box-shadow:0 18px 40px -22px rgba(31,26,20,.45)}
 .loop.new{animation:land .9s cubic-bezier(.2,1.4,.4,1) both,pop 1.6s}
 @keyframes land{from{opacity:0;transform:translateY(-40px) scale(.96)}to{opacity:1;transform:none}}
-button{transition:transform .15s,background .2s}button:active{transform:scale(.96)}
-.stats b{transition:color .3s}
+@keyframes pop{0%{background:#ffe6d6}100%{background:#fff}}
+.loop .q{font-size:16px;font-weight:600;margin:2px 0 6px}
+.meta{color:var(--mute);font-size:12px}
+.why{font-size:14px;margin:4px 0;color:#3d352c}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acts button,.acts a{padding:6px 10px;font-size:13px;min-height:36px;border-radius:9px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--soft);margin-right:6px;color:var(--ink)}
+.pill.safe{background:#e3f1e7;color:#245c37}.pill.again{background:#ffe6d6;color:#8a3a12}
+.thread{border:1px solid var(--line);border-radius:16px;background:linear-gradient(#fff,#fffaf4);margin-bottom:14px;overflow:hidden}
+.thread>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.thread>header h3{margin:0;font-size:17px}.thread>header .meta{margin-top:2px}
+.thread .body{padding:10px 10px 0}.thread .loop{margin-bottom:10px}
+.thread .loop .q{font-size:15px}
+.empty{color:var(--mute);padding:28px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+pre.md{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#1f1a14;color:#f6efe4;padding:14px;border-radius:12px;max-height:440px;overflow:auto;margin:0 0 14px;position:relative}
+.mdwrap{display:none;position:relative}.mdwrap button{position:absolute;top:8px;right:8px;min-height:30px;padding:4px 10px;font-size:12px}
+
+/* connect AI */
+.ai p{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.snip{position:relative;margin:6px 0}
+.snip label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.snip code{display:block;font:11.5px/1.45 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:8px 10px;word-break:break-all;white-space:pre-wrap}
+.snip button{position:absolute;right:4px;top:18px;min-height:28px;padding:2px 8px;font-size:11px}
+.keys{font-size:12px;color:var(--mute);margin-top:8px}.keys div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0}
+.keys button{min-height:28px;padding:2px 8px;font-size:11px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 40px -12px rgba(0,0,0,.4);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:10}
+.toast.on{transform:translateX(-50%) translateY(0)}.toast button{min-height:32px;padding:4px 10px;background:#fff;color:var(--ink)}
+footer{color:var(--mute);font-size:13px;max-width:1200px;margin:auto;padding:0 24px 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* ui-ux-pro-max pre-delivery checklist: focus, touch targets, pointer, contrast */
-button,a,summary,.f{cursor:pointer}
-button,.cta a,.loop .acts a{min-height:44px}
-:focus-visible{outline:3px solid #0D9488;outline-offset:2px;border-radius:8px}
-.loop .meta,.dom,.tag{color:#5f5549}
-input{font-size:16px}
 </style>
 </head>
 <body>
@@ -89,131 +130,340 @@ input{font-size:16px}
     <div class="jar">🍞 memory/</div>
   </div>
   <h1>Crumbs<span>.</span></h1>
-  <p class="slogan">Clean up the <em>breadcrumbs</em> in your mind <em>and</em> your tabs.</p>
-  <p class="tag">40 tabs open and no idea why? Any tab you leave alone for 30 minutes becomes a <b>memory your AI agents can read</b>: what it was, why you opened it, and the one question that closes the loop.</p>
-  <div class="cta"><a class="p" href="#app-start">Try it now ↓</a><a class="s" href="https://github.com/kaanacay23-a11y/crumbs" target="_blank">Get the extension</a></div>
+  <p class="slogan">Close tabs <em>without losing</em> your train of thought.</p>
+  <p class="tag">40 tabs open and no idea why? Any tab you leave alone becomes a <b>memory your AI can read</b>: what it was, why you opened it, and the one question that closes the loop. Then Crumbs closes the tab.</p>
+  <div class="cta"><a class="p" href="#install" id="ctaInstall">Get the extension</a><a class="s" href="#app">Try it in the browser ↓</a></div>
 </header>
-<main id="app-start">
-  <div class="flow">
-    <div>1. <b>Extension</b> sees a tab idle 30 min</div><div>2. Grabs page text / <b>YouTube transcript</b> + the search that led you there</div>
-    <div>3. <b>Edge Function</b> + Claude writes <b>markdown memory</b> into Storage</div><div>4. Agents ask: <b>"Did you buy it, or should I close it?"</b></div><div>5. You answer, <b>Realtime</b> closes the real tab</div>
+
+<main id="app">
+  <div class="how" aria-label="How Crumbs works">
+    <div><b>1. Drift off</b>A tab sits untouched for 30 minutes, or you press <kbd>⌥⇧S</kbd> to park it.</div>
+    <div><b>2. It's remembered</b>Page text or the video transcript, plus the search that led you there, become a markdown memory.</div>
+    <div><b>3. Close it, guilt-free</b>One click closes every tab that's safe in memory. Nothing is lost.</div>
+    <div><b>4. Your AI picks it up</b>Ask Claude "what was I doing?" and it knows, and can close the loop with you.</div>
   </div>
-  <div class="bar">
-    <input id="url" aria-label="URL of a tab you left open" placeholder="Try it without the extension: paste a URL you left open (e.g. a product page, a YouTube video)">
-    <input id="intent" aria-label="Why you opened it" placeholder="why did you open it? (optional)" style="max-width:260px">
-    <button id="add">Turn into memory</button>
-    <button class="ghost" id="connectBtn">🧩 Connect extension</button>
+
+  <div id="banner" class="banner web" role="status"><p>Loading your memory…</p></div>
+  <div class="install" id="install">
+    <b>Install Crumbs for Chrome, Arc, Brave or Edge</b> (Web Store listing coming):
+    <ol>
+      <li><a href="https://github.com/kaanacay23-a11y/crumbs/archive/refs/heads/main.zip">Download Crumbs</a> and unzip it.</li>
+      <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+      <li>Click <b>Load unpacked</b> and choose the <code>extension</code> folder.</li>
+      <li>Come back to this page. It connects by itself, no account or copy-paste.</li>
+    </ol>
+    Safari: <code>xcrun safari-web-extension-converter extension/</code> wraps the same extension.
+    <p class="meta">Privacy: incognito, pinned tabs, mail, chat, banks, password managers, health portals, sign-in pages and any page with a password or card field are never captured. You can pause Crumbs or turn it off per site from its toolbar button, and forget any memory here.</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="search"><label class="sr" for="q">Search your tab memory</label><input id="q" type="search" placeholder="Search everything you've looked at…  (press /)"></div>
     <button class="ghost" id="whatwas">🧠 What was I doing?</button>
-  </div>
-  <div class="connect" id="connect">Paste this into the Crumbs extension options (chrome://extensions, then Crumbs, then Details, then Extension options). It links the extension to this memory.
-    <textarea id="token" readonly></textarea></div>
-  <div class="resume" id="resume"></div>
-  <div class="stats" id="stats"></div>
-  <div class="grid">
-    <div class="panel"><h2>🗂 Memory tree <span style="text-transform:none;letter-spacing:0">(Supabase Storage)</span></h2><div class="tree" id="tree"></div></div>
-    <div>
-      <pre class="md" id="md"></pre>
-      <div class="panel"><h2>🔁 Open loops, your agent is asking</h2><div id="loops"></div></div>
+    <div class="views" role="group" aria-label="Which memories">
+      <button data-view="open" aria-pressed="true">Open loops</button><button data-view="kept" aria-pressed="false">Kept</button><button data-view="history" aria-pressed="false">History</button>
     </div>
   </div>
+  <div class="stats" id="stats"></div>
+  <div class="resume" id="resume" aria-live="polite"></div>
+
+  <div class="grid">
+    <aside>
+      <div class="panel ai" id="ai">
+        <h2>🤖 Connect your AI</h2>
+        <p>Give Claude, Cursor or any MCP client your tab memory. Then ask "what was I doing?" or "what was that standing desk I looked at?"</p>
+        <button class="acc" id="mkKey" style="width:100%">Create an agent key</button>
+        <div id="keyOut"></div>
+        <div class="keys" id="keys"></div>
+      </div>
+      <div class="panel"><h2>🗂 Memory tree</h2><div class="tree" id="tree"></div></div>
+      <div class="panel"><h2>➕ Remember a URL</h2>
+        <div class="try" style="flex-direction:column">
+          <label class="sr" for="url">URL of a tab you left open</label><input id="url" placeholder="Paste a product page, article or YouTube link">
+          <label class="sr" for="intent">Why you opened it</label><input id="intent" placeholder="Why did you open it? (optional)">
+          <button id="add">Turn into memory</button>
+        </div>
+      </div>
+    </aside>
+    <section aria-label="Your tab memory">
+      <div class="mdwrap" id="mdwrap"><pre class="md" id="md"></pre><button class="ghost" id="mdclose">Close</button></div>
+      <div id="loops"></div>
+    </section>
+  </div>
 </main>
+<footer>Crumbs keeps your memory in your own Supabase project: Postgres with row-level security, a private Storage folder per person. <a href="https://github.com/kaanacay23-a11y/crumbs">Source on GitHub</a>.</footer>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://aveconesnpxsktzxrdhk.supabase.co';
-const SUPABASE_ANON = 'SUPABASE_ANON_HERE';
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
-const $ = s => document.querySelector(s);
-const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m/60) + 'h ago' : Math.round(m/1440) + 'd ago'; };
-let tabs = [], fresh = null;
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF2ZWNvbmVzbnB4c2t0enhyZGhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Mzc3ODksImV4cCI6MjExMjUxMzc4OX0.w_RKYf41h10OmVSt6PnRKL6TT8qe8XueZTunpZvASrE';
+const MCP_URL = `${SUPABASE_URL}/functions/v1/mcp`;
+const COLS = 'id,url,title,domain,category,intent,summary,why_it_matters,open_question,suggested_action,storage_path,status,idle_minutes,chrome_tab_id,tab_open,capture_count,captured_at,last_seen_at,resolved_at';
+const ICON = { shopping: '🛒', video: '▶️', learning: '📚', research: '🔬', todo: '✅', other: '📄' };
 
-let { data: { session } } = await sb.auth.getSession();
-if (!session) {
-  const r = await sb.auth.signInAnonymously(); session = r.data.session;
-  if (!session) { document.querySelector('main').innerHTML = `<div class="empty">Could not start a session (${esc(r.error?.message || 'unknown error')}). Refresh in a minute.</div>`; throw r.error; }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => (s ?? '').toString().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = (u) => /^https?:\/\//i.test(u || '') ? u : '#';
+const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+const threadKey = (t) => (t.intent || '').trim().toLowerCase().replace(/^from:\s*/, 'from: ');
+const banner = (html, cls = '') => { const b = $('#banner'); b.className = 'banner ' + cls; b.innerHTML = html; };
+
+let sb, userId, mode, tabs = [], fresh = null, view = 'open', query = '';
+
+// ---------- who am I? The extension's memory if it's installed, else a try-it session in this browser ----------
+function bridge(type) {
+  return new Promise((resolve) => {
+    const id = Math.random().toString(36).slice(2);
+    const on = (e) => { if (e.source === window && e.data?.crumbs === 'res' && e.data.id === id) { removeEventListener('message', on); resolve(e.data.res || {}); } };
+    addEventListener('message', on);
+    postMessage({ crumbs: 'req', id, type }, location.origin);
+    setTimeout(() => { removeEventListener('message', on); resolve({ error: 'The extension did not answer' }); }, 6000);
+  });
+}
+const jwt = (t) => JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+
+async function connect() {
+  if (SUPABASE_ANON.includes('_HERE')) {
+    banner('<p>This Crumbs deployment is not configured yet: the Supabase anon key is missing from <code>index.html</code>.</p>', 'warn');
+    throw new Error('not configured');
+  }
+  if (document.documentElement.dataset.crumbsExt) {
+    let cached = null;
+    const first = await bridge('token');
+    if (first.token) {
+      cached = { token: first.token, exp: jwt(first.token).exp * 1000 };
+      const accessToken = async () => {
+        if (cached.exp > Date.now() + 60_000) return cached.token;
+        const r = await bridge('token'); if (!r.token) throw new Error(r.error);
+        cached = { token: r.token, exp: jwt(r.token).exp * 1000 };
+        sb?.realtime.setAuth(r.token);
+        return r.token;
+      };
+      sb = createClient(SUPABASE_URL, SUPABASE_ANON, { accessToken });
+      sb.realtime.setAuth(first.token);
+      userId = jwt(first.token).sub; mode = 'ext';
+      return;
+    }
+    banner(`<p>The Crumbs extension is installed but can't reach your memory (${esc(first.error)}). Showing a try-it memory for this browser instead.</p>`, 'warn');
+  }
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+  let { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    const r = await sb.auth.signInAnonymously(); session = r.data.session;
+    if (!session) { banner(`<p>Could not start a session (${esc(r.error?.message || 'unknown error')}). Refresh in a minute.</p>`, 'warn'); throw r.error; }
+  }
+  userId = session.user.id; mode = 'web';
 }
 
+async function refreshBanner() {
+  if (mode === 'ext') {
+    const s = await bridge('status');
+    const n = s.tidyable || 0;
+    const welcome = location.hash === '#welcome' && !tabs.length;
+    banner(`<p>${welcome ? '🎉 <b>Crumbs is on.</b> Leave any tab alone for 30 minutes, or press <kbd>⌥⇧S</kbd> to park one now. It will show up here.'
+      : `🧩 Extension connected${s.pausedUntil > Date.now() ? ' (paused)' : `, watching ${s.watching ?? 0} tabs`}. ${n ? `<b>${n} tabs</b> are safe in memory and can be closed.` : 'Nothing to tidy right now.'}`}</p>
+      ${n ? `<button class="acc" id="tidy">🧹 Close ${n} remembered tabs</button>` : ''}`);
+    $('#tidy')?.addEventListener('click', async () => { const r = await bridge('tidy'); toast(`Closed ${r.closed || 0} tabs. All of them are in your memory.`); refreshBanner(); });
+  } else if (mode === 'web' && !$('#banner').classList.contains('warn')) {
+    banner(`<p><b>Try-it mode:</b> paste a URL to see what Crumbs remembers. Install the extension to capture tabs automatically and close them for you.</p><button class="acc" id="showInstall">Get the extension</button>`, 'web');
+    $('#showInstall').onclick = showInstall;
+  }
+}
+function showInstall() { $('#install').style.display = 'block'; $('#install').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+$('#ctaInstall').onclick = (e) => { if (mode === 'ext') return; e.preventDefault(); showInstall(); };
+
+// ---------- data ----------
 async function load() {
-  const { data, error } = await sb.from('tabs').select('*').order('captured_at', { ascending: false });
+  const { data, error } = await sb.from('tabs').select(COLS).order('captured_at', { ascending: false }).limit(1000);
   if (error) console.error(error);
   tabs = data || []; render();
 }
 
+function card(t, compact = false) {
+  const open = t.status === 'open';
+  return `<article class="loop ${t.id === fresh ? 'new' : ''}">
+    <div class="meta"><span class="pill">${ICON[t.category] || '📄'} ${esc(t.category)}</span>${esc(t.domain)} · ${ago(t.captured_at)}
+      ${open && !t.tab_open ? '<span class="pill safe">tab closed · safe in memory</span>' : ''}
+      ${t.capture_count > 1 ? `<span class="pill again">you came back ${t.capture_count}×</span>` : ''}
+      ${!open ? `<span class="pill">${esc(t.status === 'close_requested' ? 'closing…' : t.status)}</span>` : ''}</div>
+    <div class="q">${esc(open ? t.open_question : t.title)}</div>
+    ${open ? `<div class="why"><b>${esc(t.title)}</b></div>` : ''}
+    ${t.summary && !compact ? `<div class="why">${esc(t.summary)}</div>` : ''}
+    ${t.intent && !compact && !t.intent.startsWith('from:') ? `<div class="why">🎯 You opened it for: <i>${esc(t.intent)}</i></div>` : ''}
+    ${t.why_it_matters && open && !compact ? `<div class="why">💡 ${esc(t.why_it_matters)}</div>` : ''}
+    <div class="acts">
+      ${open ? `<button data-s="done" data-id="${t.id}">✓ Done${t.category === 'shopping' ? ' / bought' : ''}</button>
+        <button class="ghost" data-s="kept" data-id="${t.id}">Keep it</button>
+        ${t.tab_open && t.chrome_tab_id != null ? `<button class="ghost" data-s="close_requested" data-id="${t.id}">✕ Close the tab</button>` : ''}`
+      : `<button class="ghost" data-s="open" data-id="${t.id}">↩ Back to open loops</button>`}
+      <a class="ghost" href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener">Open ↗</a>
+      <button class="ghost" data-path="${esc(t.storage_path)}">📄 Memory</button>
+      <button class="ghost" data-forget="${t.id}" aria-label="Forget this memory">🗑</button>
+    </div></article>`;
+}
+
 function render() {
-  const open = tabs.filter(t => t.status === 'open');
-  $('#stats').innerHTML = `<div><b>${tabs.length}</b>tab memories</div><div><b>${open.length}</b>open loops</div><div><b>${tabs.filter(t=>t.status==='done'||t.status==='closed').length}</b>loops closed 🎉</div><div><b>${new Set(tabs.map(t=>t.category)).size}</b>folders</div>`;
+  const open = tabs.filter((t) => t.status === 'open');
+  const week = Date.now() - 7 * 864e5;
+  const offScreen = tabs.filter((t) => !t.tab_open).length;
+  $('#stats').innerHTML = `<div><b>${open.length}</b>open loops</div><div><b>${tabs.filter((t) => t.resolved_at && new Date(t.resolved_at) > week && t.status !== 'open').length}</b>closed this week 🎉</div><div><b>${offScreen}</b>tabs off your screen, nothing lost</div><div><b>${tabs.length}</b>memories</div>`;
+  for (const b of document.querySelectorAll('.views button')) {
+    const v = b.dataset.view, n = v === 'open' ? open.length : v === 'kept' ? tabs.filter((t) => t.status === 'kept').length : tabs.filter((t) => !['open', 'kept'].includes(t.status)).length;
+    b.textContent = `${{ open: 'Open loops', kept: 'Kept', history: 'History' }[v]} (${n})`;
+    b.setAttribute('aria-pressed', String(v === view && !query));
+  }
+
   // tree: category > domain > file
   const tree = {};
   for (const t of tabs) ((tree[t.category || 'other'] ||= {})[t.domain] ||= []).push(t);
-  $('#tree').innerHTML = Object.keys(tree).length ? `<div>📁 memory/${esc(session.user.id.slice(0,8))}…/</div>` +
-    Object.entries(tree).map(([c, doms]) => `<details open><summary>📁 ${esc(c)}/</summary>` +
-      Object.entries(doms).map(([d, ts]) => `<details open><summary>📁 ${esc(d)}/</summary>` +
-        ts.map(t => `<div class="f" data-path="${esc(t.storage_path)}" title="${esc(t.title)}">📄 ${esc((t.storage_path||'').split('/').pop())}</div>`).join('') + `</details>`).join('') +
-      `</details>`).join('') + `<div class="f" data-path="${esc(session.user.id)}/profile.md">🧬 profile.md</div>`
-    : '<div class="empty">Empty. Leave a tab idle, or paste a URL above.</div>';
-  $('#loops').innerHTML = open.length ? open.map(t => `
-    <div class="loop ${t.id === fresh ? 'new' : ''}">
-      <div class="meta"><span class="pill">${esc(t.category)}</span>${esc(t.domain)} · idle ${t.idle_minutes ?? '?'} min · ${ago(t.captured_at)}</div>
-      <div class="q">${esc(t.open_question)}</div>
-      <div class="why"><b>${esc(t.title)}</b></div>
-      ${t.intent ? `<div class="why">🎯 You opened it for: <i>${esc(t.intent)}</i></div>` : ''}
-      ${t.why_it_matters ? `<div class="why">💡 ${esc(t.why_it_matters)}</div>` : ''}
-      <div class="acts">
-        <button data-s="done" data-id="${t.id}">✓ Done / bought</button>
-        <button class="ghost" data-s="kept" data-id="${t.id}">Keep it</button>
-        <button class="ghost" data-s="close_requested" data-id="${t.id}">✕ Close the tab</button>
-        <button class="ghost" data-path="${esc(t.storage_path)}">📄 memory</button>
-        <a class="ghost" href="${esc(t.url)}" target="_blank" style="padding:6px 10px;font-size:13px">open ↗</a>
-      </div></div>`).join('')
-    : '<div class="empty">No open loops. Your brain is clear 🌱</div>';
+  $('#tree').innerHTML = (Object.keys(tree).length ? `<div>📁 memory/${esc(userId.slice(0, 8))}…/</div>` +
+    Object.entries(tree).map(([c, doms]) => `<details><summary>📁 ${esc(c)}/ <span class="meta">${Object.values(doms).flat().length}</span></summary>` +
+      Object.entries(doms).map(([d, ts]) => `<details><summary>📁 ${esc(d)}/</summary>` +
+        ts.map((t) => `<div class="f" data-path="${esc(t.storage_path)}" title="${esc(t.title)}">📄 ${esc((t.storage_path || '').split('/').pop())}</div>`).join('') + `</details>`).join('') +
+      `</details>`).join('') : '<div class="meta">Empty for now.</div>') + `<div class="f" data-path="${esc(userId)}/profile.md">🧬 profile.md</div>`;
+
+  // search beats views
+  if (query) {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = tabs.filter((t) => { const h = [t.title, t.summary, t.intent, t.domain, t.url, t.open_question].join(' ').toLowerCase(); return words.every((w) => h.includes(w)); });
+    $('#loops').innerHTML = `<div class="meta" style="margin-bottom:8px">${hits.length} match${hits.length === 1 ? '' : 'es'} for “${esc(query)}”</div>` +
+      (hits.length ? hits.map((t) => card(t)).join('') : '<div class="empty">Nothing you\'ve looked at matches that. Try fewer words.</div>');
+    return;
+  }
+  if (view !== 'open') {
+    const list = view === 'kept' ? tabs.filter((t) => t.status === 'kept') : tabs.filter((t) => !['open', 'kept'].includes(t.status)).sort((a, b) => new Date(b.resolved_at || b.captured_at) - new Date(a.resolved_at || a.captured_at));
+    $('#loops').innerHTML = list.length ? list.map((t) => card(t)).join('') : `<div class="empty">${view === 'kept' ? 'Nothing kept. "Keep it" a loop and it waits here without nagging.' : 'No closed loops yet. Answer a card and it lands here.'}</div>`;
+    return;
+  }
+  if (!open.length) {
+    $('#loops').innerHTML = `<div class="empty">${tabs.length ? 'No open loops. Your brain is clear 🌱' : mode === 'ext'
+      ? 'Crumbs is watching. Leave a tab alone for 30 minutes, or press <kbd>⌥⇧S</kbd> on any tab to park it now. It will land here.'
+      : 'Paste a URL on the left to see what Crumbs remembers about it.'}</div>`;
+    return;
+  }
+  // threads: tabs opened from the same search become one rabbit hole, answered together
+  const groups = new Map();
+  for (const t of open) { const k = threadKey(t) || '~' + t.id; groups.set(k, [...(groups.get(k) || []), t]); }
+  $('#loops').innerHTML = [...groups.entries()].map(([k, ts]) => ts.length < 2 ? card(ts[0]) : `
+    <section class="thread" aria-label="Thread: ${esc(ts[0].intent)}">
+      <header><div><h3>🧵 ${esc(ts[0].intent.replace(/^from:\s*/, 'From “') + (ts[0].intent.startsWith('from:') ? '”' : ''))}</h3>
+        <div class="meta">${ts.length} tabs down this rabbit hole · last ${ago(ts[0].captured_at)}</div></div>
+        <div class="acts" style="margin:0"><button data-thread="${esc(k)}" data-ts="done">✓ All done</button>
+        <button class="ghost" data-thread="${esc(k)}" data-ts="close_requested">✕ Close them all</button></div></header>
+      <div class="body">${ts.map((t) => card(t, true)).join('')}</div></section>`).join('');
 }
 
-document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-path],[data-s]'); if (!el) return;
-  if (el.dataset.s) {
-    const t = tabs.find(x => x.id === el.dataset.id);
-    const status = el.dataset.s === 'close_requested' && t?.chrome_tab_id == null ? 'closed' : el.dataset.s;
-    const { error } = await sb.from('tabs').update({ status }).eq('id', el.dataset.id);
-    if (error) alert(error.message); return;
+// ---------- actions (each one undoable for a few seconds) ----------
+let undoFn = null, toastTimer = null;
+function toast(msg, undo = null) {
+  $('#toastMsg').textContent = msg; undoFn = undo; $('#undo').style.display = undo ? '' : 'none';
+  $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 5000);
+}
+$('#undo').onclick = async () => { $('#toast').classList.remove('on'); if (undoFn) await undoFn(); undoFn = null; };
+
+async function setStatus(rows, status) {
+  const prev = rows.map((t) => ({ id: t.id, status: t.status }));
+  const target = (t) => status === 'close_requested' && !(t.tab_open && t.chrome_tab_id != null) ? 'closed' : status;
+  tabs = tabs.map((t) => rows.some((r) => r.id === t.id) ? { ...t, status: target(t), resolved_at: new Date().toISOString() } : t); render();
+  const byStatus = {};
+  for (const t of rows) (byStatus[target(t)] ||= []).push(t.id);
+  for (const [s, ids] of Object.entries(byStatus)) {
+    const { error } = await sb.from('tabs').update({ status: s }).in('id', ids);
+    if (error) { toast(error.message); return load(); }
+  }
+  const label = { done: 'Marked done', kept: 'Kept', close_requested: 'Closing the tab', closed: 'Closed', open: 'Back in open loops' }[status];
+  toast(`${label}${rows.length > 1 ? ` (${rows.length})` : ''}.`, status === 'close_requested' ? null : async () => {
+    for (const p of prev) await sb.from('tabs').update({ status: p.status }).eq('id', p.id);
+    load();
+  });
+}
+
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-path],[data-s],[data-thread],[data-forget],[data-revoke]'); if (!el) return;
+  if (el.dataset.s) return setStatus(tabs.filter((t) => t.id === el.dataset.id), el.dataset.s);
+  if (el.dataset.thread) return setStatus(tabs.filter((t) => t.status === 'open' && threadKey(t) === el.dataset.thread), el.dataset.ts);
+  if (el.dataset.forget) {
+    const t = tabs.find((x) => x.id === el.dataset.forget);
+    if (!t || !confirm(`Forget "${t.title}"? The memory file is deleted and agents can't see it any more.`)) return;
+    const { error } = await sb.from('tabs').delete().eq('id', t.id);
+    if (error) return toast(error.message);
+    if (!tabs.some((x) => x.id !== t.id && x.storage_path === t.storage_path)) await sb.storage.from('memory').remove([t.storage_path]);
+    tabs = tabs.filter((x) => x.id !== t.id); render(); return toast('Forgotten.');
+  }
+  if (el.dataset.revoke) {
+    await sb.from('agent_keys').delete().eq('id', el.dataset.revoke); return loadKeys();
   }
   const { data } = await sb.storage.from('memory').download(el.dataset.path);
-  const pre = $('#md'); pre.style.display = 'block';
-  pre.textContent = `memory/${el.dataset.path}\n\n` + (data ? await data.text() : 'not found');
-  pre.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  $('#mdwrap').style.display = 'block';
+  $('#md').textContent = `memory/${el.dataset.path}\n\n` + (data ? await data.text() : 'Not written yet.');
+  $('#mdwrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+$('#mdclose').onclick = () => { $('#mdwrap').style.display = 'none'; };
+
+for (const b of document.querySelectorAll('.views button')) b.onclick = () => { view = b.dataset.view; query = ''; $('#q').value = ''; render(); };
+let qTimer;
+$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = $('#q').value.trim(); render(); }, 120); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  if (e.key === 'Escape' && document.activeElement === $('#q')) { $('#q').value = ''; query = ''; render(); }
 });
 
 $('#add').onclick = async () => {
-  const url = $('#url').value.trim(); if (!/^https?:\/\//.test(url)) return alert('Paste a full URL');
-  $('#add').textContent = 'Thinking…';
-  const { error } = await sb.functions.invoke('ingest-tab', { body: { url, title: '', text: '', intent: $('#intent').value, idle_minutes: 30 } });
-  $('#add').textContent = 'Turn into memory';
-  if (error) alert(error.message); else { $('#url').value = ''; $('#intent').value = ''; }
-};
-
-$('#connectBtn').onclick = async () => {
-  const { data: { session: s } } = await sb.auth.getSession();
-  $('#connect').style.display = 'block';
-  $('#token').value = JSON.stringify({ url: SUPABASE_URL, anon: SUPABASE_ANON, refresh_token: s.refresh_token });
-  $('#token').select();
+  const url = $('#url').value.trim(); if (!/^https?:\/\//.test(url)) { $('#url').focus(); return toast('Paste a full URL, starting with https://'); }
+  $('#add').disabled = true; $('#add').textContent = 'Reading the page…';
+  const { error } = await sb.functions.invoke('ingest-tab', { body: { url, intent: $('#intent').value, idle_minutes: null, parked: true } });
+  $('#add').disabled = false; $('#add').textContent = 'Turn into memory';
+  if (error) toast(error.message); else { $('#url').value = ''; $('#intent').value = ''; view = 'open'; query = ''; await load(); }
 };
 
 $('#whatwas').onclick = () => {
-  const open = tabs.filter(t => t.status === 'open'), r = $('#resume'); r.style.display = 'block';
+  const open = tabs.filter((t) => t.status === 'open'), r = $('#resume'); r.style.display = 'block';
   if (!open.length) { r.innerHTML = 'Nothing open. Go touch grass 🌱'; return; }
-  const last = open[0], cats = {}; open.forEach(t => cats[t.category] = (cats[t.category] || 0) + 1);
-  r.innerHTML = `Last thing you drifted from: <b>${esc(last.title)}</b> (${ago(last.captured_at)})${last.intent ? `, opened because you were looking for <b>${esc(last.intent)}</b>` : ''}.<br>
-    You have <b>${open.length}</b> open loops: ${Object.entries(cats).map(([c, n]) => `${n} ${esc(c)}`).join(', ')}. Answer the cards below and Crumbs closes them for you.`;
+  const groups = new Map();
+  for (const t of open) { const k = threadKey(t) || t.category; groups.set(k, [...(groups.get(k) || []), t]); }
+  const top = [...groups.values()].sort((a, b) => b.length - a.length || new Date(b[0].captured_at) - new Date(a[0].captured_at)).slice(0, 4);
+  const last = open[0], again = open.filter((t) => t.capture_count > 1).sort((a, b) => b.capture_count - a.capture_count).slice(0, 3);
+  r.innerHTML = `Last thing you drifted from: <b>${esc(last.title)}</b> (${ago(last.captured_at)})${last.intent && !last.intent.startsWith('from:') ? `, opened while looking for <b>${esc(last.intent)}</b>` : ''}.
+    <br>You have <b>${open.length}</b> open loops. Mostly:
+    <ul>${top.map((ts) => `<li>${ts[0].intent && !ts[0].intent.startsWith('from:') ? `<b>${esc(ts[0].intent)}</b>` : `${ICON[ts[0].category] || ''} <b>${esc(ts[0].intent ? ts[0].title : ts[0].category)}</b>`} · ${ts.length} tab${ts.length > 1 ? 's' : ''}, ${ago(ts[0].captured_at)}</li>`).join('')}</ul>
+    ${again.length ? `You keep coming back to: ${again.map((t) => `<b>${esc(t.title)}</b> (${t.capture_count}×)`).join(', ')}. Maybe that one deserves a decision.` : ''}`;
 };
 
-sb.channel('tabs').on('postgres_changes', { event: '*', schema: 'public', table: 'tabs' }, p => {
-  if (p.eventType === 'INSERT') { tabs.unshift(p.new); fresh = p.new.id; }
-  if (p.eventType === 'UPDATE') tabs = tabs.map(t => t.id === p.new.id ? p.new : t);
-  if (p.eventType === 'DELETE') tabs = tabs.filter(t => t.id !== p.old.id);
-  render();
-}).subscribe();
+// ---------- Connect your AI: personal agent keys for the MCP endpoint ----------
+async function sha256(s) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+const snip = (label, text) => `<div class="snip"><label>${label}</label><code>${esc(text)}</code><button class="ghost" data-copy="${esc(text)}">Copy</button></div>`;
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500);
+});
+$('#mkKey').onclick = async () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const key = 'crumbs_' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const { error } = await sb.from('agent_keys').insert({ name: `key ${new Date().toLocaleDateString()}`, key_hash: await sha256(key) });
+  if (error) return toast(error.message);
+  $('#keyOut').innerHTML = `<p><b>Copy this now.</b> It's shown once. Anyone with it can read your tab memory.</p>` +
+    snip('Claude Code', `claude mcp add --transport http crumbs ${MCP_URL} --header "Authorization: Bearer ${key}"`) +
+    snip('Cursor, Windsurf, VS Code (mcp.json)', JSON.stringify({ mcpServers: { crumbs: { url: MCP_URL, headers: { Authorization: `Bearer ${key}` } } } }, null, 1)) +
+    snip('Apps that only take a URL (Claude custom connector)', `${MCP_URL}?key=${key}`);
+  loadKeys();
+};
+async function loadKeys() {
+  const { data } = await sb.from('agent_keys').select('id,name,created_at,last_used_at').order('created_at', { ascending: false });
+  $('#keys').innerHTML = (data || []).map((k) => `<div><span>🔑 ${esc(k.name)} · ${k.last_used_at ? `used ${ago(k.last_used_at)}` : 'never used'}</span><button class="ghost" data-revoke="${k.id}">Revoke</button></div>`).join('');
+}
 
+// ---------- go ----------
+try { await connect(); } catch (e) { console.error(e); throw e; }
+sb.channel('tabs').on('postgres_changes', { event: '*', schema: 'public', table: 'tabs' }, (p) => {
+  if (p.eventType === 'INSERT') { tabs.unshift(p.new); fresh = p.new.id; }
+  if (p.eventType === 'UPDATE') { const i = tabs.findIndex((t) => t.id === p.new.id); if (i >= 0) tabs[i] = p.new; else tabs.unshift(p.new); }
+  if (p.eventType === 'DELETE') tabs = tabs.filter((t) => t.id !== p.old.id);
+  render(); if (mode === 'ext') refreshBanner();
+}).subscribe();
 await load();
+await refreshBanner();
+loadKeys();
+if (mode === 'ext') setInterval(refreshBanner, 30_000);
 </script>
 </body>
 </html>
