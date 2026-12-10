@@ -34,13 +34,16 @@ export function urlKey(u: string): string {
 }
 
 function heuristic(url: string, title: string, text: string, intent: string, transcript: string): Insight {
-  const d = new URL(url).hostname;
-  const t = (title + " " + url + " " + text.slice(0, 2000)).toLowerCase();
-  const category = transcript || /youtube|vimeo|twitch/.test(d) ? "video"
-    : /amazon|shop|cart|buy|price|\$\d|add to cart|checkout|ebay|bestbuy|etsy/.test(t) ? "shopping"
-    : /docs|tutorial|course|learn|how to|guide/.test(t) ? "learning"
-    : /todo|form|apply|sign up|register|book/.test(t) ? "todo"
-    : /github|arxiv|wiki|paper|blog/.test(t) ? "research" : "other";
+  const d = new URL(url).hostname.replace(/^www\./, "");
+  const head = (title + " " + url).toLowerCase(), body = text.slice(0, 3000).toLowerCase();
+  const category = transcript || /(youtube|youtu\.be|vimeo|twitch|tiktok)/.test(d) ? "video"
+    : /(amazon|ebay|etsy|bestbuy|walmart|target|costco|ikea|aliexpress|shopify|wayfair|homedepot|canadiantire|newegg)\./.test(d) ||
+      /\/(dp|product|products|item|p)\//.test(head) || /add to (cart|bag|basket)|buy now/.test(body) ? "shopping"
+    : /(wikipedia|arxiv|github|scholar\.google|stackoverflow|stackexchange|reddit|news\.ycombinator|substack|medium|nature|sciencedirect|pubmed)\./.test(d) ||
+      /(paper|study|research|review|vs\.? |comparison|best )/.test(head) ? "research"
+    : /^(docs|developer|developers|learn|support|help)\./.test(d) || /(tutorial|course|lesson|guide|how to|docs|documentation)/.test(head) ? "learning"
+    : /(apply|application|form|register|booking|reservation|checkout|sign ?up|renew|invoice|appointment)/.test(head) ? "todo"
+    : "other";
   const q: Record<string, string> = {
     shopping: `You were looking at "${title}". Did you buy it, or should I close it?`,
     video: `You never finished "${title}". Still want to watch it, or should I save the gist and close it?`,

@@ -17,7 +17,18 @@ const L = { get: async (k, d) => (await chrome.storage.local.get(k))[k] ?? d, se
 const S = chrome.storage.session;
 const tk = (id) => 't:' + id;
 async function tmeta(id) { return (await S.get(tk(id)))[tk(id)] || null; }
-async function patch(id, p) { const cur = (await tmeta(id)) || {}; const n = { ...cur, ...p }; await S.set({ [tk(id)]: n }); return n; }
+// Per-tab write queue: tab events fire concurrently, and a read-modify-write race would drop fields (like intent).
+const queues = new Map();
+function patch(id, p) {
+  const run = (queues.get(id) || Promise.resolve()).then(async () => {
+    const cur = (await tmeta(id)) || {};
+    const n = { ...cur, ...(typeof p === 'function' ? p(cur) : p) };
+    await S.set({ [tk(id)]: n });
+    return n;
+  });
+  queues.set(id, run.catch(() => {}));
+  return run;
+}
 async function allMeta() {
   const all = await S.get(null), out = {};
   for (const [k, v] of Object.entries(all)) if (k.startsWith('t:')) out[Number(k.slice(2))] = v;
@@ -103,19 +114,30 @@ function searchQuery(u) {
   return null;
 }
 
+async function intentFromOpener(openerId) {
+  try {
+    const op = await chrome.tabs.get(openerId), opUrl = op.url || op.pendingUrl || '';
+    return searchQuery(opUrl) || (await tmeta(openerId))?.intent || (op.title && !/^https?:/.test(op.title) ? `from: ${op.title}` : null);
+  } catch { return null; }
+}
+
 chrome.tabs.onCreated.addListener(async (tab) => {
-  let intent = null;
-  if (tab.openerTabId) {
-    try { const op = await chrome.tabs.get(tab.openerTabId); intent = searchQuery(op.url) || (await tmeta(tab.openerTabId))?.intent || (op.title ? `from: ${op.title}` : null); } catch {}
-  }
-  await patch(tab.id, { lastActive: Date.now(), intent, captured: false });
+  const intent = tab.openerTabId != null ? await intentFromOpener(tab.openerTabId) : null;
+  await patch(tab.id, (cur) => ({ lastActive: Date.now(), intent: intent || cur.intent || null, captured: !!cur.captured, openerChecked: tab.openerTabId != null }));
 });
 
 chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
   if (!info.url) return;
-  const prev = (await tmeta(id)) || {};
-  const q = searchQuery(prev.url || ''); // same-tab navigation from a search page: that search is the intent
-  await patch(id, { url: info.url, captured: !!prev.captured && prev.capturedKey === urlKey(info.url), intent: searchQuery(info.url) ? prev.intent : (q || prev.intent || null), lastActive: tab.active ? Date.now() : (prev.lastActive || Date.now()) });
+  // The opener isn't always known at onCreated (e.g. tabs opened by other extensions); it is by now.
+  const cur = await tmeta(id);
+  const late = !cur?.intent && !cur?.openerChecked && tab.openerTabId != null ? await intentFromOpener(tab.openerTabId) : null;
+  await patch(id, (prev) => {
+    const p = { url: info.url, captured: !!prev.captured && prev.capturedKey === urlKey(info.url), lastActive: tab.active ? Date.now() : (prev.lastActive || Date.now()), openerChecked: true };
+    const q = searchQuery(prev.url || ''); // same-tab navigation from a search page: that search is the intent
+    if (q && !searchQuery(info.url)) p.intent = q;
+    else if (late && !prev.intent) p.intent = late;
+    return p;
+  });
 });
 
 chrome.tabs.onActivated.addListener(async ({ tabId }) => {
@@ -238,6 +260,7 @@ async function tidy() {
   return { closed: victims.length };
 }
 async function park(tab) {
+  try { tab = await chrome.tabs.get(tab.id); } catch { return { error: 'That tab is gone.' }; }
   if (!capturable(tab)) return { error: "Crumbs can't save this kind of page." };
   const res = await captureTab(tab, 0, { parked: true });
   if (res.row) { await S.remove(tk(tab.id)); await chrome.tabs.remove(tab.id).catch(() => {}); await bump('closed'); await badge(); }
