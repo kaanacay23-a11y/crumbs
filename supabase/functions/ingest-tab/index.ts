@@ -123,12 +123,16 @@ Deno.serve(async (req) => {
       try {
         const res = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; Crumbs/0.2)" }, signal: AbortSignal.timeout(8000) });
         const html = (await res.text()).slice(0, 400_000);
-        const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-        title ||= decode((html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)/i)?.[1] ??
-          html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? "").trim());
-        const desc = decode(html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i)?.[1] ?? "");
-        text = (desc + " " + decode(html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ")
-          .replace(/<[^>]+>/g, " "))).replace(/\s+/g, " ").trim().slice(0, 6000);
+        const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+        const meta = (name: string) => decode(html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]+content=["']([^"']*)`, "i"))?.[1] ??
+          html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${name}["']`, "i"))?.[1] ?? "").trim();
+        title ||= meta("og:title") || decode(html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? "").trim();
+        const desc = meta("og:description") || meta("description");
+        // Drop page chrome, then prefer the article/main element over the whole body.
+        const clean = html.replace(/<(script|style|noscript|svg|nav|header|footer|aside|form|template)\b[\s\S]*?<\/\1>/gi, " ");
+        const main = clean.match(/<(article|main)\b[\s\S]*<\/\1>/i)?.[0] ?? clean;
+        const body = decode(main.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+        text = (desc ? desc + "\n" : "") + body.slice(0, 6000);
       } catch (_) { /* page blocked us; title falls back to url */ }
     }
     title ||= url;

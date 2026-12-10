@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crumbs privacy policy</title>
+<link rel="icon" href="extension/icons/icon32.png">
+<style>
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fbf7f0;color:#1f1a14}
+main{max-width:720px;margin:auto;padding:48px 24px 80px}
+h1{font-size:36px;letter-spacing:-1px;margin:0 0 4px}h2{font-size:20px;margin:32px 0 8px}
+.mute{color:#5f5549}a{color:#d9622b}li{margin:4px 0}
+.box{background:#fff;border:1px solid #e8dfd1;border-radius:14px;padding:14px 18px}
+</style>
+</head>
+<body><main>
+<h1>Crumbs privacy policy</h1>
+<p class="mute">Last updated December 10, 2026</p>
+
+<div class="box"><b>Short version:</b> Crumbs saves tabs you've abandoned so you (and AI tools you choose to connect) can pick up where you left off. It never sells your data, shows ads, or captures private pages like email, banking or sign-in screens. You can pause it, turn it off per site, or delete any memory at any time.</div>
+
+<h2>What Crumbs collects</h2>
+<p>Only for a tab you leave untouched for the idle time you set (30 minutes by default), or one you park yourself:</p>
+<ul>
+  <li>The page's address and title.</li>
+  <li>An excerpt of the page's visible text (up to about 8,000 characters), or for YouTube videos, the caption transcript.</li>
+  <li>The search that led you to the page, when you opened it from a search results page.</li>
+  <li>How long the tab sat idle, and whether it is still open.</li>
+</ul>
+<p>Crumbs does not record your full browsing history, keystrokes, form contents, cookies or passwords.</p>
+
+<h2>What Crumbs never captures</h2>
+<ul>
+  <li>Incognito windows, pinned tabs, and tabs playing audio.</li>
+  <li>Email, chat and messaging sites; banks, payment and crypto sites; password managers; health portals; government tax sites; private document tools like Google Docs and Notion.</li>
+  <li>Sign-in pages, and any page that contains a password or payment card field.</li>
+  <li>Local and private-network addresses.</li>
+  <li>Any site you turn off from the Crumbs toolbar button, and anything while Crumbs is paused.</li>
+</ul>
+<p>If you park one of those pages yourself, Crumbs saves only its title and address.</p>
+
+<h2>How it's used</h2>
+<p>Each saved tab is turned into a short memory: what the page is, why you likely opened it, and one question to help you close the loop (for example, "Did you buy it, or should I close it?"). To write that summary, the page excerpt may be sent to Anthropic's Claude API, which does not train on API data. Crumbs also keeps a short list of interests it inferred, so the questions get better.</p>
+
+<h2>Where it's stored and who can see it</h2>
+<p>Memories are stored in a Supabase database and file storage protected by row-level security: only your Crumbs identity can read or change them. Crumbs creates that identity automatically when you install the extension; there is no account, email or name. Nobody else can read your memories unless you create an agent key on the dashboard and give it to an AI tool; you can revoke any key at any time.</p>
+
+<h2>Your controls</h2>
+<ul>
+  <li><b>Pause</b> Crumbs for an hour, or turn it off for any site, from the toolbar button.</li>
+  <li><b>Forget</b> any memory from the dashboard; its record and file are deleted.</li>
+  <li><b>Revoke</b> agent keys from the dashboard.</li>
+  <li>Uninstalling the extension stops all capture. To have everything deleted, open an issue on <a href="https://github.com/kaanacay23-a11y/crumbs/issues">GitHub</a> with the first eight characters of your memory folder name (shown on the dashboard), and we'll delete your data.</li>
+</ul>
+
+<h2>Sharing</h2>
+<p>Crumbs does not sell, rent or share your data with advertisers or data brokers. It is processed only by the services that run Crumbs (Supabase for storage, Anthropic for summaries) and by AI tools you connect yourself.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the date above changes with it. Questions: <a href="https://github.com/kaanacay23-a11y/crumbs/issues">open an issue on GitHub</a>.</p>
+<p><a href="./">← Back to Crumbs</a></p>
+</main></body></html>

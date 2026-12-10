@@ -190,7 +190,7 @@ footer{color:var(--mute);font-size:13px;max-width:1200px;margin:auto;padding:0 2
     </section>
   </div>
 </main>
-<footer>Crumbs keeps your memory in your own Supabase project: Postgres with row-level security, a private Storage folder per person. <a href="https://github.com/kaanacay23-a11y/crumbs">Source on GitHub</a>.</footer>
+<footer>Crumbs keeps your memory in your own Supabase project: Postgres with row-level security, a private Storage folder per person. <a href="privacy.html">Privacy</a> · <a href="https://github.com/kaanacay23-a11y/crumbs">Source on GitHub</a>.</footer>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
 
 <script type="module">
@@ -455,7 +455,7 @@ async function loadKeys() {
 // ---------- go ----------
 try { await connect(); } catch (e) { console.error(e); throw e; }
 sb.channel('tabs').on('postgres_changes', { event: '*', schema: 'public', table: 'tabs' }, (p) => {
-  if (p.eventType === 'INSERT') { tabs.unshift(p.new); fresh = p.new.id; }
+  if (p.eventType === 'INSERT') { tabs = [p.new, ...tabs.filter((t) => t.id !== p.new.id)]; fresh = p.new.id; }
   if (p.eventType === 'UPDATE') { const i = tabs.findIndex((t) => t.id === p.new.id); if (i >= 0) tabs[i] = p.new; else tabs.unshift(p.new); }
   if (p.eventType === 'DELETE') tabs = tabs.filter((t) => t.id !== p.old.id);
   render(); if (mode === 'ext') refreshBanner();

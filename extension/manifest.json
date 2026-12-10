@@ -3,20 +3,53 @@
   "name": "Crumbs: tab memory",
   "version": "0.2.0",
   "description": "Close tabs without losing your train of thought. Tabs you abandon become memories your AI can read.",
-  "permissions": ["tabs", "alarms", "storage", "scripting"],
-  "host_permissions": ["<all_urls>"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{
-    "matches": ["https://kaanacay23-a11y.github.io/crumbs/*"],
-    "js": ["bridge.js"],
-    "run_at": "document_start"
-  }],
+  "permissions": [
+    "tabs",
+    "alarms",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://kaanacay23-a11y.github.io/crumbs/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
   "commands": {
     "park-tab": {
-      "suggested_key": { "default": "Alt+Shift+S", "mac": "Alt+Shift+S" },
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
       "description": "Remember this tab and close it"
     }
   },
   "options_page": "popup.html",
-  "action": { "default_title": "Crumbs", "default_popup": "popup.html" }
+  "action": {
+    "default_title": "Crumbs",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "homepage_url": "https://kaanacay23-a11y.github.io/crumbs/"
 }
