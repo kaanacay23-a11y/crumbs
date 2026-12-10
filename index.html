@@ -6,9 +6,10 @@
 <title>Crumbs: clean up the breadcrumbs in your mind and your tabs</title>
 <meta name="description" content="40 tabs open and no idea why? Crumbs turns every tab you abandon into a memory your AI agents can read: what it was, why you opened it, and the question that closes the loop. Built on Supabase.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍞</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbf7f0;--ink:#1f1a14;--mute:#7a6f62;--card:#fff;--line:#e8dfd1;--acc:#d9622b;--ok:#3d8b5a}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,Inter,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink)}
 header{padding:26px 24px 6px;max-width:1200px;margin:auto}
 h1{font-size:40px;margin:0;letter-spacing:-1px}h1 span{color:var(--acc)}
 .tag{color:var(--mute);margin:4px 0 0;font-size:18px;max-width:780px}
@@ -72,6 +73,12 @@ header.hero{position:relative;padding:64px 24px 28px;max-width:1200px;margin:aut
 button{transition:transform .15s,background .2s}button:active{transform:scale(.96)}
 .stats b{transition:color .3s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ui-ux-pro-max pre-delivery checklist: focus, touch targets, pointer, contrast */
+button,a,summary,.f{cursor:pointer}
+button,.cta a,.loop .acts a{min-height:44px}
+:focus-visible{outline:3px solid #0D9488;outline-offset:2px;border-radius:8px}
+.loop .meta,.dom,.tag{color:#5f5549}
+input{font-size:16px}
 </style>
 </head>
 <body>
@@ -92,8 +99,8 @@ button{transition:transform .15s,background .2s}button:active{transform:scale(.9
     <div>3. <b>Edge Function</b> + Claude writes <b>markdown memory</b> into Storage</div><div>4. Agents ask: <b>"Did you buy it, or should I close it?"</b></div><div>5. You answer, <b>Realtime</b> closes the real tab</div>
   </div>
   <div class="bar">
-    <input id="url" placeholder="Try it without the extension: paste a URL you left open (e.g. a product page, a YouTube video)">
-    <input id="intent" placeholder="why did you open it? (optional)" style="max-width:260px">
+    <input id="url" aria-label="URL of a tab you left open" placeholder="Try it without the extension: paste a URL you left open (e.g. a product page, a YouTube video)">
+    <input id="intent" aria-label="Why you opened it" placeholder="why did you open it? (optional)" style="max-width:260px">
     <button id="add">Turn into memory</button>
     <button class="ghost" id="connectBtn">🧩 Connect extension</button>
     <button class="ghost" id="whatwas">🧠 What was I doing?</button>
