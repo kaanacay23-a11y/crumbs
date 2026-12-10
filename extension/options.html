@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Crumbs</title>
+<style>body{font:14px -apple-system,sans-serif;width:360px;padding:14px;background:#fbf7f0;color:#1f1a14}
+textarea{width:100%;height:80px;font:11px Menlo,monospace}button{background:#1f1a14;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;margin-top:6px}
+input{width:60px}#s{color:#3d8b5a}</style></head>
+<body>
+<h3 style="margin:0">🍞 Crumbs</h3>
+<p>Tabs you leave alone become memories your agents can act on.</p>
+<label>Connection (from the Crumbs dashboard, "Connect extension")</label>
+<textarea id="cfg" placeholder='{"url":"https://xyz.supabase.co","anon":"…","refresh_token":"…"}'></textarea>
+<p>Capture a tab after it has been idle for <input id="idle" type="number" min="1"> minutes (30 normally, 1 for a demo)</p>
+<button id="save">Save</button> <button id="now">Capture idle tabs now</button>
+<p id="s"></p>
+<script src="options.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Crumbs: tab memory",
+  "version": "0.1.0",
+  "description": "Tabs you abandon for 30 minutes become memories your AI agents can act on.",
+  "permissions": ["tabs", "alarms", "storage", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "Crumbs", "default_popup": "options.html" }
+}
