@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crumbs: tab memory for ADHD brains</title>
+<title>Crumbs: clean up the breadcrumbs in your mind and your tabs</title>
 <meta name="description" content="40 tabs open and no idea why? Crumbs turns every tab you abandon into a memory your AI agents can read: what it was, why you opened it, and the question that closes the loop. Built on Supabase.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍞</text></svg>">
 <style>
@@ -38,14 +38,55 @@ pre.md{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;backgro
 .connect{display:none;background:#fff7ef;border:1px dashed var(--acc);border-radius:12px;padding:12px;margin:10px 0;font-size:13px}
 .connect textarea{width:100%;height:70px;font:11px ui-monospace,Menlo,monospace}
 .empty{color:var(--mute);padding:24px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+
+/* ---- motion + hero ---- */
+:root{--glow:#ff9a5c}
+body{background:radial-gradient(1200px 600px at 85% -10%,#ffe1cc 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#f3e6ff 0,transparent 55%),var(--bg)}
+header.hero{position:relative;padding:64px 24px 28px;max-width:1200px;margin:auto;overflow:hidden;min-height:340px}
+.hero h1{font-size:clamp(44px,7vw,84px);letter-spacing:-3px;line-height:.95;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.slogan{font-size:clamp(24px,3.4vw,40px);font-weight:700;letter-spacing:-1px;line-height:1.1;margin:14px 0 10px;max-width:720px;animation:rise .9s .12s cubic-bezier(.2,.8,.2,1) both}
+.slogan em{font-style:normal;background:linear-gradient(90deg,var(--acc),#b44cff,var(--acc));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.hero .tag{animation:rise .9s .24s cubic-bezier(.2,.8,.2,1) both}
+.cta{display:inline-flex;gap:10px;margin-top:18px;animation:rise .9s .36s cubic-bezier(.2,.8,.2,1) both}
+.cta a{padding:12px 18px;border-radius:12px;font-weight:600;text-decoration:none}
+.cta .p{background:var(--ink);color:#fff;box-shadow:0 10px 30px -10px rgba(217,98,43,.7)}.cta .s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.cta a{transition:transform .2s,box-shadow .2s}.cta a:hover{transform:translateY(-2px)}
+@keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes shine{to{background-position:200% center}}
+/* floating tabs that drift into the jar */
+.drift{position:absolute;right:2%;top:40px;width:380px;height:300px;pointer-events:none}
+@media(max-width:900px){.drift{display:none}}
+.chip{position:absolute;background:#fff;border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:6px 10px;font-size:12px;box-shadow:0 12px 30px -14px rgba(0,0,0,.35);white-space:nowrap;animation:suck 7s cubic-bezier(.6,0,.4,1) infinite}
+.chip:nth-child(1){top:0;left:10px;animation-delay:0s}.chip:nth-child(2){top:46px;left:150px;animation-delay:1.4s}
+.chip:nth-child(3){top:100px;left:30px;animation-delay:2.8s}.chip:nth-child(4){top:30px;left:250px;animation-delay:4.2s}.chip:nth-child(5){top:140px;left:190px;animation-delay:5.6s}
+.jar{position:absolute;bottom:0;left:140px;width:110px;height:84px;border-radius:18px;background:linear-gradient(160deg,#1f1a14,#3a2d20);color:#ffb38a;display:grid;place-items:center;font:600 12px ui-monospace,Menlo,monospace;box-shadow:0 0 0 0 rgba(255,154,92,.6);animation:pulse 1.4s ease-out infinite}
+@keyframes suck{0%{opacity:0;transform:translate(0,10px) scale(.9) rotate(-3deg)}12%{opacity:1;transform:none}55%{opacity:1;transform:translate(0,-6px) rotate(2deg)}90%{opacity:0;transform:translate(var(--tx,120px),210px) scale(.2) rotate(12deg)}100%{opacity:0}}
+.chip:nth-child(1){--tx:150px}.chip:nth-child(2){--tx:20px}.chip:nth-child(3){--tx:130px}.chip:nth-child(4){--tx:-80px}.chip:nth-child(5){--tx:-30px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,154,92,.55)}100%{box-shadow:0 0 0 22px rgba(255,154,92,0)}}
+/* life on the dashboard */
+.flow div{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.flow div:nth-child(2){animation-delay:.08s}.flow div:nth-child(3){animation-delay:.16s}.flow div:nth-child(4){animation-delay:.24s}.flow div:nth-child(5){animation-delay:.32s}
+.panel,.loop{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.loop{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.loop:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(31,26,20,.45)}
+.loop.new{animation:land .9s cubic-bezier(.2,1.4,.4,1) both,pop 1.6s}
+@keyframes land{from{opacity:0;transform:translateY(-40px) scale(.96)}to{opacity:1;transform:none}}
+button{transition:transform .15s,background .2s}button:active{transform:scale(.96)}
+.stats b{transition:color .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
+<header class="hero">
+  <div class="drift" aria-hidden="true">
+    <div class="chip">🛒 FlexiSpot E7 standing desk</div><div class="chip">▶️ How to build habits with ADHD</div>
+    <div class="chip">📄 Supabase Realtime docs</div><div class="chip">✈️ Flights YYZ to LIS</div><div class="chip">🧾 Tax form, half filled</div>
+    <div class="jar">🍞 memory/</div>
+  </div>
   <h1>Crumbs<span>.</span></h1>
-  <p class="tag">40 tabs open and no idea why? Crumbs watches your browser. Any tab you leave alone for 30 minutes becomes a <b>memory your AI agents can read</b>: what it was, why you opened it, and the one question that closes the loop.</p>
+  <p class="slogan">Clean up the <em>breadcrumbs</em> in your mind <em>and</em> your tabs.</p>
+  <p class="tag">40 tabs open and no idea why? Any tab you leave alone for 30 minutes becomes a <b>memory your AI agents can read</b>: what it was, why you opened it, and the one question that closes the loop.</p>
+  <div class="cta"><a class="p" href="#app-start">Try it now ↓</a><a class="s" href="https://github.com/kaanacay23-a11y/crumbs" target="_blank">Get the extension</a></div>
 </header>
-<main>
+<main id="app-start">
   <div class="flow">
     <div>1. <b>Extension</b> sees a tab idle 30 min</div><div>2. Grabs page text / <b>YouTube transcript</b> + the search that led you there</div>
     <div>3. <b>Edge Function</b> + Claude writes <b>markdown memory</b> into Storage</div><div>4. Agents ask: <b>"Did you buy it, or should I close it?"</b></div><div>5. You answer, <b>Realtime</b> closes the real tab</div>

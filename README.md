@@ -1,4 +1,6 @@
-# 🍞 Crumbs: tab memory for ADHD brains
+# 🍞 Crumbs
+
+**Clean up the breadcrumbs in your mind and your tabs.**
 
 40 tabs open and no idea why? Crumbs watches your browser. Any tab you leave alone for 30 minutes becomes a **memory your AI agents can read**: what it was, why you opened it, and the one question that closes the loop.
 
